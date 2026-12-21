@@ -202,6 +202,8 @@ curl -s -X PUT "http://127.0.0.1:3000/api/v1/plugin/AgentTrust" \
 ## 配套小程序
 
 - 小程序仓库：[chendouzi111/moviepilot-agent-miniapp](https://github.com/chendouzi111/moviepilot-agent-miniapp)
+- 实际部署拓扑：NAS 与一台有公网 IP 的服务器都装 Tailscale，服务器 Nginx 反向代理到 NAS 的 Tailscale IP + MoviePilot 端口；域名已 ICP 备案并配置免费 SSL 证书（公网只暴露服务器 443）。没有公网 IP 时可用内网穿透替代，但安全性和响应速度取决于中转服务。
+- 个人认证小程序未做备案时只能发布体验版，且需在后台添加体验成员才能使用；详见小程序仓库 README。
 - 小程序方负责：登录、SSE 智能体对话、卡片搜索订阅、通知展示、功能卡片、微信订阅消息授权与自动补满 10 次额度。
 
 ## 安全说明
