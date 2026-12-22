@@ -27,6 +27,15 @@ from app.schemas.token import TokenPayload
 from app.sdk.logging import logger
 from app.sdk.security import verify_token
 
+try:
+    from . import selfservice as _selfservice
+except Exception:  # noqa: BLE001
+    import os as _os
+    import sys as _sys
+
+    _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+    import selfservice as _selfservice  # type: ignore
+
 # 站点刷新后台任务状态
 _SITE_JOB_LOCK = threading.Lock()
 _SITE_JOB: Dict[str, Any] = {"running": False, "done": False, "items": [], "started": 0.0}
@@ -45,7 +54,7 @@ class AgentTrust(_PluginBase):
     # 插件图标
     plugin_icon = "agenttrust.png"
     # 插件版本
-    plugin_version = "1.4.1"
+    plugin_version = "1.5.0"
     # 插件标签
     plugin_label = "用户,权限,智能体"
     # 插件作者
@@ -466,7 +475,7 @@ class AgentTrust(_PluginBase):
 
     @staticmethod
     def _signin_plugin() -> Optional[Any]:
-        """获取已安装的 PT 站点签到插件实例（PTSiteSignIn）。"""
+        """获取 PT 站点签到插件实例：优先已加载实例，其次本地自建的 PTSiteSignIn 实例。"""
         try:
             from app.application.plugin.runtime import get_plugin_manager
 
@@ -481,7 +490,7 @@ class AgentTrust(_PluginBase):
                     continue
         except Exception as error:  # noqa: BLE001
             logger.debug(f"智能体授信：获取签到插件失败：{error}")
-        return None
+        return _selfservice._impl_plugin()
 
     def api_site_signin_start(self, payload: TokenPayload = Depends(verify_token)) -> Dict[str, Any]:
         """触发一次 PT 站点签到（后台线程执行）。"""
@@ -489,10 +498,9 @@ class AgentTrust(_PluginBase):
             return {"success": False, "message": "暂不可用"}
         inst = self._signin_plugin()
         if inst is None:
-            return {"success": False, "message": "未找到已安装的站点签到插件"}
-        lock = getattr(inst.__class__, "_run_lock", None)
+            return {"success": False, "message": "无法加载站点签到模块"}
         try:
-            if lock is not None and lock.locked():
+            if _selfservice.signin_running_flag(inst):
                 return {"success": True, "data": {"started": False, "running": True}}
         except Exception:  # noqa: BLE001
             pass
@@ -511,32 +519,7 @@ class AgentTrust(_PluginBase):
         if not self._is_admin(payload):
             return {"success": False, "message": "暂不可用"}
         inst = self._signin_plugin()
-        if inst is None:
-            return {"success": False, "message": "未找到已安装的站点签到插件"}
-        running = False
-        lock = getattr(inst.__class__, "_run_lock", None)
-        try:
-            running = bool(lock is not None and lock.locked())
-        except Exception:  # noqa: BLE001
-            running = False
-        raw = None
-        try:
-            raw = inst.get_data("latest")
-        except Exception as error:  # noqa: BLE001
-            logger.debug(f"智能体授信：读取签到结果失败：{error}")
-        items: List[Dict[str, Any]] = []
-        if isinstance(raw, list):
-            for row in raw:
-                if not isinstance(row, dict):
-                    continue
-                items.append(
-                    {
-                        "site": str(row.get("site") or ""),
-                        "status": str(row.get("status") or ""),
-                        "message": str(row.get("message") or row.get("login") or ""),
-                        "ran_at": str(row.get("ran_at") or ""),
-                    }
-                )
+        running, items = _selfservice.signin_read_result(inst)
         return {"success": True, "data": {"running": running, "items": items}}
 
     def api_site_refresh_start(self, payload: TokenPayload = Depends(verify_token)) -> Dict[str, Any]:
@@ -695,7 +678,13 @@ class AgentTrust(_PluginBase):
 
     def _keep_row_item(self, inst: Any, row: Dict[str, Any]) -> Dict[str, Any]:
         """把一个站点的用户数据行转成保号查询条目（保号等级 / 要求 / 当前值 / 缺口）。"""
-        from app.plugins.ptdepilermp.rules import SIZE_FIELDS, evaluate_requirement, parse_size
+        try:
+            from app.plugins.ptdepilermp.rules import SIZE_FIELDS, evaluate_requirement, parse_size
+        except Exception:  # noqa: BLE001
+            _rules_mod = _selfservice.load_rules_module()
+            SIZE_FIELDS = getattr(_rules_mod, "SIZE_FIELDS", {})
+            evaluate_requirement = getattr(_rules_mod, "evaluate_requirement", None)
+            parse_size = getattr(_rules_mod, "parse_size", lambda v: None)
 
         now = datetime.now()
         number_labels = {
@@ -892,7 +881,8 @@ class AgentTrust(_PluginBase):
             try:
                 inst = self._depiler_plugin()
                 if inst is None:
-                    items.append(self._keep_error_item("", "未找到保号插件（PT 站点保号状态）"))
+                    # 未安装/未加载 PT 站点保号状态插件：使用内置规则自给查询
+                    items.extend(_selfservice.live_keep_query())
                 else:
                     sites = self._mp_api("GET", "/api/v1/site/?page=1&count=100").get("data") or []
                     donor_keys = {str(x).strip().casefold() for x in (getattr(inst, "_donor_sites", None) or [])}
@@ -936,6 +926,13 @@ class AgentTrust(_PluginBase):
                 "done": bool(_KEEP_JOB.get("done")),
                 "items": list(_KEEP_JOB.get("items") or []),
             }
+        if not data["done"] and not data["running"]:
+            # 首次没有保存结果时：用已有站点数据快照即时算一遍（不访问站点）
+            try:
+                data["items"] = _selfservice.snapshot_keep_query()
+                data["done"] = True
+            except Exception as error:  # noqa: BLE001
+                logger.warning(f"智能体授信：保号快照查询失败：{error}")
         return {"success": True, "data": data}
 
     # ---- 插件管理 / 系统状态（仅管理员）----

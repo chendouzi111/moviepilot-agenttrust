@@ -31,7 +31,7 @@
 - **授信名单**：只有被管理员加入「授信用户」的普通账号才能使用智能体；MoviePilot 超级管理员（`super_user`）自动放行。名单在插件里维护，不改 MP 的用户权限系统。
 - **通知聚合**：把「订阅成功 / 开始下载 / 入库完成」消息按登录用户聚合，带海报、评分、主演等信息，供小程序展示通知气泡。
 - **微信订阅消息推送**：绑定小程序 openid、按用户记录授权额度（上限 50）、后台扫描 outbox 事件并通过微信订阅消息推送；失败自动刷新 access_token 重试。
-- **站点管理（仅管理员）**：站点状态与账号数据、站点签到（复用 PTSiteSignIn）、站点刷新、保号现场查询（复用 PTDepilerMp 规则并现场刷新数据计算缺口）、GitHub 网络检测。
+- **站点管理（仅管理员）**：站点状态与账号数据、站点签到（自给自足：优先复用已加载的 PTSiteSignIn，否则本地自建实例直接执行）、站点刷新、保号现场查询（内置 PTDepilerMp 规则副本，无需安装 PTDepilerMp）、GitHub 网络检测。
 - **插件与系统管理（仅管理员）**：已安装插件列表、启用 / 停用（配置 `enabled` 位，不卸载实例）、重载、系统状态摘要（版本 / 运行时长 / CPU / 内存 / 存储 / 本月入库 / 插件运行时）。
 
 > 所有扩展接口只返回数据给小程序，不提供独立网页；对 MoviePilot 面板的已有功能不做侵入式修改。
@@ -57,8 +57,8 @@
 | --- | --- | --- |
 | **MoviePilot v3** | 必需 | `system_version >= 3.0.0`，本项目在 v3.3.7 验证；依赖其插件运行时、WebAgent、站点 / 插件 / 系统 API |
 | **AgentTrust 自身** | 必需 | 本仓库，v1.4.1 |
-| **PTSiteSignIn（PT 站点签到）** | 可选 | 社区插件（qingyukb，≥3.x，本项目适配 3.1.17）；运行 `run_sign_in(False)` 并读取 `latest` 给「站点签到」接口。未安装时 `/site/signin/*` 返回「未找到已安装的站点签到插件」 |
-| **PTDepilerMp（PT 站点保号状态）** | 可选 | 社区插件（zyt0339，≥1.38.x，[zyt0339/MoviePilot-Plugins](https://github.com/zyt0339/MoviePilot-Plugins)，本项目适配 1.38.18）；复用其 `app.plugins.ptdepilermp.rules` 规则与字段定义做保号现场查询。未安装时 `/site/keep/*` 给出提示 |
+| **PTSiteSignIn（PT 站点签到）** | 可选（已内置自给执行） | 社区插件（qingyukb，≥3.x）。已加载时优先复用其实例；否则 AgentTrust 本地构造 `PTSiteSignIn` 实例并执行 `run_sign_in`，并读取其签到配置（broadless/站点规则） |
+| **PTDepilerMp（PT 站点保号状态）** | 不需要 | 规则模块（`rules.py`）与 258 个站点规则副本已内置于 `plugins.v3/agenttrust/deps/ptdepiler_rules/`，保号查询不依赖该插件是否安装 |
 | 微信小程序 AppID / AppSecret / 订阅消息模板 | 可选（仅推送） | 在插件配置中填写；留空则 `push_ready=false`，不影响其余功能 |
 | 配套微信小程序 | 可选的调用方 | [chendouzi111/moviepilot-agent-miniapp](https://github.com/chendouzi111/moviepilot-agent-miniapp)；插件接口本身可被任意客户端调用 |
 
@@ -183,8 +183,8 @@ curl -s -X PUT "http://127.0.0.1:3000/api/v1/plugin/AgentTrust" \
 
 - **在小程序停用插件后，MP 面板提示「插件配置加载失败，请稍后重试」**：之前调用了 `POST /api/v1/plugin/instance/{id}/enabled`，会卸载插件实例。请使用 `/admin/plugin/toggle`（配置 `enabled` 位并回读校验）或 MP 面板的启用开关恢复；不要直接调用 `instance/{id}/enabled`。
 - **插件列表里“已启用”但点停用没生效**：旧实现读错字段 / 用错接口；`/admin/plugins` 现在返回 `enabled`（配置位）、`is_local`、`has_update`、`instance_loaded`，启停后回读校验。
-- **`/site/keep/*` 报需要保号插件**：安装并启用 `PTDepilerMp`；AgentTrust 从 `app.plugins.ptdepilermp.rules` 导入规则，需要该插件代码存在。
-- **`/site/signin/*` 报未找到站点签到插件**：安装并启用 `PTSiteSignIn`（`run_sign_in` / `get_data("latest")`）。
+- **`/site/keep/*`**：内置规则可用，无需另装 PTDepilerMp；首次调用 `/site/keep/result` 若没有缓存，会用 MoviePilot 已有用户数据快照即时计算。
+- **`/site/signin/*`**：无需另装 PT插件；AgentTrust 会本地构造 PTSiteSignIn 实例执行签到（站点凭据、浏览器引擎配置沿用 MoviePilot 站点管理与 PTSiteSignIn 配置）。
 - **订阅消息下发 43101**：用户没有额度，让用户在小程序里点任意处 / 点 🔔 补充授权并确认勾选「总是保持以上选择」。
 - **重装提示「插件变更正忙」**：等待几秒重试 `install?force=true`。
 

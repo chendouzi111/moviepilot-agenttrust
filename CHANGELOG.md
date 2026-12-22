@@ -29,3 +29,10 @@
 ## v1.0.0 — 2026-12-21
 
 - 初始版本：授信用户名单配置、详情页与查询接口。
+
+## v1.5.0 (2026-12-23)
+
+- 自给自足：内置 PT 站点保号状态（PTDepilerMp）的规则模块与 258 个站点规则副本（`plugins.v3/agenttrust/deps/ptdepiler_rules/`），保号查询不再依赖该插件是否安装。
+- 站点签到改为自给执行：优先复用已加载的 PTSiteSignIn 实例；未加载时本地构造 PTSiteSignIn 实例（并读取其已保存的签到配置）直接执行 `run_sign_in`。
+- 保号查询首次无缓存时（`/site/keep/result`）自动用 MoviePilot 已有站点快照即时计算，无需先点「开始查询」。
+- 站点列表读取改为走 MoviePilot API，避免依赖宿主同步事务上下文。
