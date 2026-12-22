@@ -56,7 +56,7 @@
 | 依赖 | 是否需要 | 说明 |
 | --- | --- | --- |
 | **MoviePilot v3** | 必需 | `system_version >= 3.0.0`，本项目在 v3.3.7 验证；依赖其插件运行时、WebAgent、站点 / 插件 / 系统 API |
-| **AgentTrust 自身** | 必需 | 本仓库，v1.4.1 |
+| **AgentTrust 自身** | 必需 | 本仓库，v1.5.0 |
 | **PTSiteSignIn（PT 站点签到）** | 可选（已内置自给执行） | 社区插件（qingyukb，≥3.x）。已加载时优先复用其实例；否则 AgentTrust 本地构造 `PTSiteSignIn` 实例并执行 `run_sign_in`，并读取其签到配置（broadless/站点规则） |
 | **PTDepilerMp（PT 站点保号状态）** | 不需要 | 规则模块（`rules.py`）与 258 个站点规则副本已内置于 `plugins.v3/agenttrust/deps/ptdepiler_rules/`，保号查询不依赖该插件是否安装 |
 | 微信小程序 AppID / AppSecret / 订阅消息模板 | 可选（仅推送） | 在插件配置中填写；留空则 `push_ready=false`，不影响其余功能 |
