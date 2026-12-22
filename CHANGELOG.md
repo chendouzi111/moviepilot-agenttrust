@@ -36,3 +36,11 @@
 - 站点签到改为自给执行：优先复用已加载的 PTSiteSignIn 实例；未加载时本地构造 PTSiteSignIn 实例（并读取其已保存的签到配置）直接执行 `run_sign_in`。
 - 保号查询首次无缓存时（`/site/keep/result`）自动用 MoviePilot 已有站点快照即时计算，无需先点「开始查询」。
 - 站点列表读取改为走 MoviePilot API，避免依赖宿主同步事务上下文。
+
+## AgentTrustRelay v1.0.0 (2026-12-23)
+
+- 共享版（方案 C）的「微信互联中转」插件升级为 1.0.0：集成 AgentTrust 全部能力（授信名单/校验、通知聚合、微信订阅消息推送、站点状态/签到/刷新/保号查询、插件管理、系统状态、GitHub 网络检测），共享版小程序只需安装本插件。
+- 保号查询内置 PT 站点保号状态规则（deps/ptdepiler_rules/），签到自给执行（优先复用已加载 PTSiteSignIn，否则本地自建实例）。
+- 工作站插件配置新增 trusted_users / wechat_appid / wechat_appsecret / wechat_template_id / wechat_state 字段。
+- 绑定二维码每次随机生成 confirm_code（本次安全码），120 秒有效。
+- 共享版小程序 2.4.0 请求路径统一切换到 `/api/v1/plugin/AgentTrustRelay/*`。

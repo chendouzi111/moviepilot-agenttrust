@@ -26,6 +26,8 @@
 
 ## 这是什么？
 
+> **两个插件的关系**：`AgentTrust`（智能体授信）是单机直连版的配套插件；`AgentTrustRelay`（微信互联中转）是共享版（方案 C，经 Relay Gateway 中转）的配套插件，它**已经内置了 AgentTrust 的全部能力**（授信名单/通知/微信推送/站点状态·签到·保号/插件与系统管理），共享版小程序只需要装这一个插件即可，不需要再装 AgentTrust。
+
 **AgentTrust（智能体授信）** 是给 [MoviePilot v3](https://github.com/jxxghp/MoviePilot) 用的一个本地插件，为配套的微信小程序 [moviepilot-agent-miniapp](https://github.com/chendouzi111/moviepilot-agent-miniapp) 提供扩展接口：
 
 - **授信名单**：只有被管理员加入「授信用户」的普通账号才能使用智能体；MoviePilot 超级管理员（`super_user`）自动放行。名单在插件里维护，不改 MP 的用户权限系统。
@@ -174,9 +176,16 @@ curl -s -X PUT "http://127.0.0.1:3000/api/v1/plugin/AgentTrust" \
 │  ├─ api.md                       # 插件接口完整说明
 │  ├─ deploy.md                    # 安装、配置、可选插件、排查
 │  └─ development.md               # 插件二次开发与版本升级
-└─ plugins.v3/agenttrust/
-   ├─ __init__.py                  # AgentTrust 插件本体
-   └─ agenttrust.png               # 256×256 插件图标
+├─ plugins.v3/agenttrust/
+│  ├─ __init__.py                  # AgentTrust 插件本体（单机直连版）
+│  └─ agenttrust.png               # 256×256 插件图标
+└─ plugins.v3/agenttrustrelay/     # 共享版配套：微信互联中转
+   ├─ __init__.py                  # AgentTrustRelay 插件本体（连接器 + 全部管理接口）
+   ├─ relay_core.py                # WSS 连接器与 E2E 转发核心
+   ├─ trust_api.py                 # 从 AgentTrust 迁入的管理 API 混入
+   ├─ selfservice.py               # 保号（内置规则）/ 签到（自建实例）
+   ├─ deps/ptdepiler_rules/        # 内置保号规则模块与站点规则副本
+   └─ vendor/nacl/                 # 随包 PyNaCl（不依赖宿主）
 ```
 
 ## 常见问题
