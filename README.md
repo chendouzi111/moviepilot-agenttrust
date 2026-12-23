@@ -24,9 +24,19 @@
 
 ---
 
+> ## ⚠️ 已停更（2026-12-23）
+>
+> 本项目是早期的**直连版**插件（AgentTrust）：配合直连版小程序使用，需要 NAS 有公网 IP / 域名（或内网穿透）。
+>
+> 新项目已迁移到**共享版**：
+> - 共享小程序：[chendouzi111/moviepilot-relay-miniapp](https://github.com/chendouzi111/moviepilot-relay-miniapp)
+> - 配套插件 + 中转网关：[chendouzi111/moviepilot-agenttrust-relay](https://github.com/chendouzi111/moviepilot-agenttrust-relay)
+>
+> 新方案下普通用户**无需公网 IP、无需域名**，NAS 插件主动出站连接中转服务器，即可用小程序访问家里的 MoviePilot。本仓库仅保留历史代码，不再更新。
+
 ## 这是什么？
 
-> **两个插件的关系**：`AgentTrust`（智能体授信）是单机直连版的配套插件；`AgentTrustRelay`（微信互联中转）是共享版（方案 C，经 Relay Gateway 中转）的配套插件，它**已经内置了 AgentTrust 的全部能力**（授信名单/通知/微信推送/站点状态·签到·保号/插件与系统管理），共享版小程序只需要装这一个插件即可，不需要再装 AgentTrust。
+> 共享版配套插件 `AgentTrustRelay`（微信互联中转）已迁移到独立仓库：[chendouzi111/moviepilot-agenttrust-relay](https://github.com/chendouzi111/moviepilot-agenttrust-relay)。本仓库只保留直连版 `AgentTrust` 的历史代码。
 
 **AgentTrust（智能体授信）** 是给 [MoviePilot v3](https://github.com/jxxghp/MoviePilot) 用的一个本地插件，为配套的微信小程序 [moviepilot-agent-miniapp](https://github.com/chendouzi111/moviepilot-agent-miniapp) 提供扩展接口：
 
@@ -179,13 +189,6 @@ curl -s -X PUT "http://127.0.0.1:3000/api/v1/plugin/AgentTrust" \
 ├─ plugins.v3/agenttrust/
 │  ├─ __init__.py                  # AgentTrust 插件本体（单机直连版）
 │  └─ agenttrust.png               # 256×256 插件图标
-└─ plugins.v3/agenttrustrelay/     # 共享版配套：微信互联中转
-   ├─ __init__.py                  # AgentTrustRelay 插件本体（连接器 + 全部管理接口）
-   ├─ relay_core.py                # WSS 连接器与 E2E 转发核心
-   ├─ trust_api.py                 # 从 AgentTrust 迁入的管理 API 混入
-   ├─ selfservice.py               # 保号（内置规则）/ 签到（自建实例）
-   ├─ deps/ptdepiler_rules/        # 内置保号规则模块与站点规则副本
-   └─ vendor/nacl/                 # 随包 PyNaCl（不依赖宿主）
 ```
 
 ## 常见问题

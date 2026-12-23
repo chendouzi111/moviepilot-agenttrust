@@ -1,5 +1,11 @@
 # 更新日志
 
+## 2026-12-23 已停更
+
+- 本项目（直连版插件 AgentTrust）已停止更新，请使用共享版：[moviepilot-agenttrust-relay](https://github.com/chendouzi111/moviepilot-agenttrust-relay)。
+- 共享版小程序：[moviepilot-relay-miniapp](https://github.com/chendouzi111/moviepilot-relay-miniapp)。
+- 新方案：普通用户无需公网 IP / 域名，NAS 插件出站 WSS 连接中转服务器，端到端加密访问家里的 MoviePilot。
+
 ## v1.4.1 — 2026-12-21
 
 - 系统状态接口并发拉取 MP 仪表盘与插件运行时摘要；整体自查调优。
