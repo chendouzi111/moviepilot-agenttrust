@@ -1,4 +1,4 @@
-"""智能体授信插件。
+"""微信直连标准版插件。
 
 维护可使用 MoviePilot 智能体的「授信用户」名单：
 管理员（is_superuser）默认具备权限，普通用户只有加入名单后才视为授信用户。
@@ -45,18 +45,18 @@ _KEEP_JOB: Dict[str, Any] = {"running": False, "done": False, "items": [], "star
 
 
 class AgentTrust(_PluginBase):
-    """智能体授信：管理可使用智能体的授信用户名单，并提供微信订阅消息推送。"""
+    """微信直连标准版：管理可使用智能体的授信用户名单，并提供微信订阅消息推送。"""
 
     # 插件名称
-    plugin_name = "智能体授信"
+    plugin_name = "微信直连标准版"
     # 插件描述
-    plugin_desc = "管理可使用智能体的授信用户名单：管理员默认通过，普通用户需加入名单；支持微信订阅消息推送。"
+    plugin_desc = "MP小程序直连版配套插件：管理授信用户名单、微信订阅消息推送，并提供站点状态/签到/保号、插件管理与系统状态等直连小程序接口服务。"
     # 插件图标
     plugin_icon = "agenttrust.png"
     # 插件版本
-    plugin_version = "1.5.0"
+    plugin_version = "2.0.0"
     # 插件标签
-    plugin_label = "用户,权限,智能体"
+    plugin_label = "工具,微信,直连"
     # 插件作者
     plugin_author = "chendouzi"
     # 作者主页
@@ -124,7 +124,7 @@ class AgentTrust(_PluginBase):
         state = str(config.get("wechat_state") or "trial").strip()
         self._wx_state = state if state in ("developer", "trial", "formal") else "trial"
         logger.info(
-            f"智能体授信：{'已启用' if self._enabled else '未启用'}，授信用户：{self._trusted}，"
+            f"微信直连标准版：{'已启用' if self._enabled else '未启用'}，授信用户：{self._trusted}，"
             f"微信推送：{'已配置' if (self._wx_appid and self._wx_secret and self._wx_tpl) else '未配置'}"
         )
 
@@ -354,10 +354,10 @@ class AgentTrust(_PluginBase):
         try:
             result = self._wx_http_json(url, timeout=10)
         except Exception as error:  # noqa: BLE001
-            logger.error(f"智能体授信：微信 code2session 请求失败：{error}")
+            logger.error(f"微信直连标准版：微信 code2session 请求失败：{error}")
             return {"success": False, "message": "微信接口请求失败"}
         if result.get("errcode"):
-            logger.warning(f"智能体授信：code2session 失败：{result.get('errcode')} {result.get('errmsg')}")
+            logger.warning(f"微信直连标准版：code2session 失败：{result.get('errcode')} {result.get('errmsg')}")
             return {"success": False, "message": f"微信校验失败（{result.get('errcode')}）"}
         openid = str(result.get("openid") or "").strip()
         if not openid:
@@ -432,12 +432,12 @@ class AgentTrust(_PluginBase):
         try:
             sites = self._mp_api("GET", "/api/v1/site/?page=1&count=100").get("data") or []
         except Exception as error:  # noqa: BLE001
-            logger.error(f"智能体授信：查询站点列表失败：{error}")
+            logger.error(f"微信直连标准版：查询站点列表失败：{error}")
             return {"success": False, "message": "查询站点列表失败"}
         try:
             userdata = self._mp_api("GET", "/api/v1/site/userdata/latest?page=1&count=100").get("data") or []
         except Exception as error:  # noqa: BLE001
-            logger.warning(f"智能体授信：查询站点用户数据失败：{error}")
+            logger.warning(f"微信直连标准版：查询站点用户数据失败：{error}")
             userdata = []
         by_domain: Dict[str, dict] = {}
         for item in userdata:
@@ -489,7 +489,7 @@ class AgentTrust(_PluginBase):
                 except Exception:  # noqa: BLE001
                     continue
         except Exception as error:  # noqa: BLE001
-            logger.debug(f"智能体授信：获取签到插件失败：{error}")
+            logger.debug(f"微信直连标准版：获取签到插件失败：{error}")
         return _selfservice._impl_plugin()
 
     def api_site_signin_start(self, payload: TokenPayload = Depends(verify_token)) -> Dict[str, Any]:
@@ -509,7 +509,7 @@ class AgentTrust(_PluginBase):
             try:
                 inst.run_sign_in(False)
             except Exception as error:  # noqa: BLE001
-                logger.error(f"智能体授信：触发站点签到失败：{error}")
+                logger.error(f"微信直连标准版：触发站点签到失败：{error}")
 
         threading.Thread(target=worker, name="AgentTrustSiteSignIn", daemon=True).start()
         return {"success": True, "data": {"started": True, "running": True}}
@@ -598,7 +598,7 @@ class AgentTrust(_PluginBase):
                 except Exception:  # noqa: BLE001
                     continue
         except Exception as error:  # noqa: BLE001
-            logger.debug(f"智能体授信：获取保号插件失败：{error}")
+            logger.debug(f"微信直连标准版：获取保号插件失败：{error}")
         return None
 
     @staticmethod
@@ -932,7 +932,7 @@ class AgentTrust(_PluginBase):
                 data["items"] = _selfservice.snapshot_keep_query()
                 data["done"] = True
             except Exception as error:  # noqa: BLE001
-                logger.warning(f"智能体授信：保号快照查询失败：{error}")
+                logger.warning(f"微信直连标准版：保号快照查询失败：{error}")
         return {"success": True, "data": data}
 
     # ---- 插件管理 / 系统状态（仅管理员）----
@@ -967,7 +967,7 @@ class AgentTrust(_PluginBase):
         try:
             installed = self._installed_plugins()
         except Exception as error:  # noqa: BLE001
-            logger.error(f"智能体授信：查询插件列表失败：{error}")
+            logger.error(f"微信直连标准版：查询插件列表失败：{error}")
             return {"success": False, "message": "查询插件列表失败"}
         page = max(1, int(page or 1))
         count = max(1, min(20, int(count or 10)))
@@ -1006,7 +1006,7 @@ class AgentTrust(_PluginBase):
             return {"success": False, "message": "缺少插件 ID"}
         target = str(enabled).strip().lower() in ("1", "true", "yes", "on")
         if plugin_id == "AgentTrust" and not target:
-            return {"success": False, "message": "智能体授信插件不能停用（停用后小程序功能将不可用）"}
+            return {"success": False, "message": "微信直连标准版插件不能停用（停用后直连小程序功能将不可用）"}
         quoted = urllib.parse.quote(plugin_id)
         try:
             # 与 MP 面板「启用插件」开关一致：插件实例保持加载，只改配置里的 enabled 位
@@ -1026,7 +1026,7 @@ class AgentTrust(_PluginBase):
                         self._mp_api("POST", f"/api/v1/plugin/instance/{quoted}/enabled", body={"enabled": True}, timeout=30)
                         time.sleep(0.6)
                 except Exception as error:  # noqa: BLE001
-                    logger.warning(f"智能体授信：确保插件实例加载失败（{plugin_id}）：{error}")
+                    logger.warning(f"微信直连标准版：确保插件实例加载失败（{plugin_id}）：{error}")
             config = self._mp_api("GET", f"/api/v1/plugin/{quoted}").get("data")
             if not isinstance(config, dict):
                 return {"success": False, "message": "读取插件配置失败"}
@@ -1034,7 +1034,7 @@ class AgentTrust(_PluginBase):
             config["enabled"] = target
             resp = self._mp_api("PUT", f"/api/v1/plugin/{quoted}", body=config, timeout=30)
         except Exception as error:  # noqa: BLE001
-            logger.error(f"智能体授信：切换插件 {plugin_id} 状态失败：{error}")
+            logger.error(f"微信直连标准版：切换插件 {plugin_id} 状态失败：{error}")
             return {"success": False, "message": f"操作失败：{error}"}
         if not resp.get("success"):
             return {"success": False, "message": str(resp.get("message") or "操作失败")}
@@ -1063,7 +1063,7 @@ class AgentTrust(_PluginBase):
         try:
             resp = self._mp_api("POST", f"/api/v1/plugin/reload/{urllib.parse.quote(plugin_id)}", timeout=30)
         except Exception as error:  # noqa: BLE001
-            logger.error(f"智能体授信：重载插件 {plugin_id} 失败：{error}")
+            logger.error(f"微信直连标准版：重载插件 {plugin_id} 失败：{error}")
             return {"success": False, "message": f"重载失败：{error}"}
         ok = bool(resp.get("success"))
         return {"success": ok, "message": str(resp.get("message") or ("已重载" if ok else "重载失败"))}
@@ -1086,7 +1086,7 @@ class AgentTrust(_PluginBase):
             try:
                 return self._mp_api("GET", path, timeout=20).get("data")
             except Exception as error:  # noqa: BLE001
-                logger.warning(f"智能体授信：读取 {path} 失败：{error}")
+                logger.warning(f"微信直连标准版：读取 {path} 失败：{error}")
                 return None
 
         # 6 个只读接口并发拉取，避免串行等待拖慢卡片
@@ -1246,7 +1246,7 @@ class AgentTrust(_PluginBase):
                         }
                     )
         except Exception as error:  # noqa: BLE001
-            logger.error(f"智能体授信：查询通知失败：{error}")
+            logger.error(f"微信直连标准版：查询通知失败：{error}")
             return {"success": False, "message": "查询通知失败"}
         items.sort(key=lambda item: str(item.get("time") or ""), reverse=True)
         return {"success": True, "data": {"items": items[:limit]}}
@@ -1340,7 +1340,7 @@ class AgentTrust(_PluginBase):
                     actors.append(str(actor.get("name")))
             vote = float(data.get("vote_average") or 0)
         except Exception as error:  # noqa: BLE001
-            logger.debug(f"智能体授信：查询媒体详情失败（{key}）：{error}")
+            logger.debug(f"微信直连标准版：查询媒体详情失败（{key}）：{error}")
         result = (actors[:3], vote)
         cache[key] = result
         return result
@@ -1482,7 +1482,7 @@ class AgentTrust(_PluginBase):
                 if not cursor:
                     max_id = session.execute(select(func.max(OutboxMessage.id))).scalar() or 0
                     self.save_data(self._DATA_CURSOR, int(max_id))
-                    logger.info(f"智能体授信：微信推送游标初始化为 {max_id}")
+                    logger.info(f"微信直连标准版：微信推送游标初始化为 {max_id}")
                     return
                 rows = (
                     session.execute(
@@ -1508,7 +1508,7 @@ class AgentTrust(_PluginBase):
                 try:
                     remark, targets, data = self._build_push_message(row, subs, detail_cache)
                 except Exception as error:  # noqa: BLE001
-                    logger.error(f"智能体授信：解析推送事件失败（id={row.id}）：{error}")
+                    logger.error(f"微信直连标准版：解析推送事件失败（id={row.id}）：{error}")
                     continue
                 if not targets:
                     continue
@@ -1517,21 +1517,21 @@ class AgentTrust(_PluginBase):
                     if not openid:
                         continue
                     if quotas.get(username, 0) <= 0:
-                        logger.debug(f"智能体授信：用户 {username} 无订阅消息额度，跳过 {remark}")
+                        logger.debug(f"微信直连标准版：用户 {username} 无订阅消息额度，跳过 {remark}")
                         continue
                     code, errmsg = self._wx_send_subscribe(openid, data)
                     if code == 0:
                         quotas[username] = max(0, quotas.get(username, 0) - 1)
-                        logger.info(f"智能体授信：已向 {username} 推送微信订阅消息（{remark}），剩余 {quotas[username]} 条")
+                        logger.info(f"微信直连标准版：已向 {username} 推送微信订阅消息（{remark}），剩余 {quotas[username]} 条")
                     elif code == 43101:
                         quotas[username] = 0
-                        logger.warning(f"智能体授信：{username} 的订阅消息额度已用尽（43101）")
+                        logger.warning(f"微信直连标准版：{username} 的订阅消息额度已用尽（43101）")
                     else:
-                        logger.error(f"智能体授信：推送微信订阅消息失败（{username} / {remark}）：{code} {errmsg}")
+                        logger.error(f"微信直连标准版：推送微信订阅消息失败（{username} / {remark}）：{code} {errmsg}")
             self.save_data(self._DATA_QUOTA, quotas)
             self.save_data(self._DATA_CURSOR, last_id)
         except Exception as error:  # noqa: BLE001
-            logger.error(f"智能体授信：微信推送服务异常：{error}")
+            logger.error(f"微信直连标准版：微信推送服务异常：{error}")
 
     def get_service(self) -> Optional[List[Dict[str, Any]]]:
         """注册后台推送服务（每 15 秒扫描一次 outbox）。"""
@@ -1543,14 +1543,14 @@ class AgentTrust(_PluginBase):
             return [
                 {
                     "id": "AgentTrust.WxSubscribePush",
-                    "name": "智能体授信 - 微信订阅消息推送",
+                    "name": "微信直连标准版 - 微信订阅消息推送",
                     "trigger": IntervalTrigger(seconds=15),
                     "func": self.wx_push_pending,
                     "kwargs": {},
                 }
             ]
         except Exception as error:  # noqa: BLE001
-            logger.error(f"智能体授信：注册微信推送服务失败：{error}")
+            logger.error(f"微信直连标准版：注册微信推送服务失败：{error}")
             return []
 
     # ------------------------------------------------------------------
@@ -1565,7 +1565,7 @@ class AgentTrust(_PluginBase):
 
             users = UserOper().list() or []
         except Exception as error:  # noqa: BLE001
-            logger.error(f"智能体授信：读取用户列表失败：{error}")
+            logger.error(f"微信直连标准版：读取用户列表失败：{error}")
             return []
         items: List[Dict[str, str]] = []
         for user in users:
