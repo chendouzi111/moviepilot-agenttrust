@@ -1,6 +1,6 @@
 # 微信直连标准版（AgentTrust）
 
-<p align="center">MoviePilot v3 插件（ID：<code>AgentTrust</code>）：为「MP小程序直连版」提供授信鉴权、通知聚合、微信订阅消息推送，以及站点/插件/系统管理接口服务。小程序直接连接 MoviePilot，不使用 NAS 绑定与中转网关。</p>
+<p align="center">MoviePilot v3 插件（ID：<code>AgentTrust</code>）：为「MP小程序直连版」提供授信鉴权、通知聚合、微信订阅消息推送、站点/插件/系统管理接口服务；内置独立站点签到核心，不依赖第三方插件。小程序直接连接 MoviePilot，不使用 NAS 绑定与中转网关。</p>
 
 ## 定位
 
