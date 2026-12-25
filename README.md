@@ -99,7 +99,7 @@ plugins.v3/agenttrust/
 | --- | --- | --- | --- | --- |
 | **微信直连标准版（本仓库）** | MP小程序直连版 | 直连 MoviePilot | ❌ | ❌ |
 | 微信直连网关版 | MP小程序直连版 | 直连 MoviePilot（可经 ESA 边缘） | 可开关（默认关） | ❌ |
-| 微信互联基础版 | MP小程序公共版 | 外部 Relay Gateway | ❌ | ❌ |
+| 微信互联标准版 | MP小程序公共版 | 外部 Relay Gateway | ❌ | ❌ |
 | 微信互联网关版 | MP小程序公共版 | 内嵌/外部 Relay Gateway | 可开关（默认关） | ✅（默认开） |
 
 ## 安全与隐私
