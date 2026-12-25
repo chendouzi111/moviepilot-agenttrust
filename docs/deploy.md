@@ -11,7 +11,7 @@
 
 ### 2.1 通过插件市场索引（推荐）
 
-MoviePilot 插件市场源添加 `https://github.com/chendouzi111/MoviePilot-Plugins`，搜索「微信直连标准版」安装 `AgentTrust` 2.2.0。
+MoviePilot 插件市场源添加 `https://github.com/chendouzi111/MoviePilot-Plugins`，搜索「微信直连标准版」安装 `AgentTrust` 2.3.0。
 
 ### 2.2 本地插件仓库安装
 
