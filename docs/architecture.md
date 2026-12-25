@@ -22,8 +22,10 @@
 ```text
 plugins.v3/agenttrust/
 ├─ __init__.py        插件生命周期 + 配置/表单/页面 + 全部 API + 微信推送后台任务
-├─ selfservice.py     站点签到/保号查询自给执行（调用本机 MP API 与内置规则）
-└─ deps/              内置 PT 站点保号规则
+├─ selfservice.py     站点签到/保号查询自给执行（内置签到引擎，调用本机 MP API）
+└─ deps/
+   ├─ ptsignin_core/ 内置 PT 签到核心（HTTP/Playwright）
+   └─ ptdepiler_rules/ 内置 PT 站点保号规则
 ```
 
 ## 关键流程
@@ -33,6 +35,7 @@ plugins.v3/agenttrust/
 3. 智能体：`POST /api/v1/message/agent/stream` SSE；`choice` 回调 `POST /api/v1/message/agent/callback`。
 4. 微信推送：`wx.login` → `/wx/bind` 绑定；订阅授权 → `/wx/quota` +1；后台 `WxSubscribePush` 每 15 秒扫描 `outboxmessage` 并发送订阅消息。
 5. 管理卡片：站点/保号/签到/插件/系统/设置通过插件 API 或 MoviePilot 原生 API 完成。
+6. 站点签到：内置 `deps/ptsignin_core` 直接读取所有启用站点并签到（HTTP 优先，必要时本机 Playwright）；结果写入 `/config/agenttrust-signin-result.json`，不依赖任何第三方签到插件。
 
 ## 安全与隐私
 

@@ -42,4 +42,4 @@
 
 ## 6. 卸载
 
-MoviePilot 卸载普通插件可能保留配置/数据；本插件无本地证书/临时文件。如需重新干净安装，请同时删除插件配置与 `plugindata` 中该插件行。
+MoviePilot 卸载普通插件可能保留配置/数据；签到结果保存在 `/config/agenttrust-signin-result.json`（可手动删除）。如需重新干净安装，请同时删除插件配置与 `plugindata` 中该插件行。
