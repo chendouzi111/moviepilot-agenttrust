@@ -8,7 +8,7 @@
 
 ## 2. 安装插件
 
-1. 插件市场索引：`https://github.com/chendouzi111/MoviePilot-Plugins` → 搜索「微信直连标准版」→ 安装 `AgentTrust` 2.0.0。
+1. 插件市场索引：`https://github.com/chendouzi111/MoviePilot-Plugins` → 搜索「微信直连标准版」→ 安装 `AgentTrust` 2.1.0。
 2. 或把本仓库 `https://github.com/chendouzi111/moviepilot-agenttrust` 加为市场源安装。
 3. 或本地安装：把 `plugins.v3/agenttrust/` 复制到 `/config/local-plugins/plugins.v3/`，合并 `package.v3.json` 后重载。
 
@@ -24,6 +24,8 @@
 | 微信小程序 AppSecret | 仅保存在插件配置；不要提交到公开仓库 |
 | 订阅消息模板 ID | 新电视剧订阅通知模板 |
 | 跳转版本 | 体验版选 `trial`，正式版选 `formal` |
+| 定时自动站点签到 | 按需开启；选择日期/时间后自动转为 cron 表达式 |
+| 自动签到日期 / 时间 | 日期留空=每天；时间格式 `HH:MM`，例如 `08:00` |
 
 ## 4. 小程序端配置
 
